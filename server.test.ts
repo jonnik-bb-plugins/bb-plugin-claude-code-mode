@@ -98,8 +98,8 @@ describe("claude-code-mode", () => {
   beforeEach(() => vi.stubEnv("BB_CLAUDE_CODE_EXECUTABLE", ""));
   afterEach(() => vi.unstubAllEnvs());
 
-  it("gives every command the wrapper, and the flag only to flagged threads", async () => {
-    const { exe, env, base, dispatch, harness } = await setup();
+  it("gives every thread launch the wrapper, and the flag only to flagged threads", async () => {
+    const { env, base, dispatch, harness } = await setup();
     await harness.behavior.callRpc("setToggle", { on: true });
     expect(await env("th_1")).toEqual(base("th_1"));
     expect(await dispatch()).toEqual({ action: "proceed" });
@@ -109,7 +109,11 @@ describe("claude-code-mode", () => {
       BB_CLAUDE_CODE_MODE: "1",
     });
     expect(await env("th_2")).toEqual(base("th_2"));
-    expect(await env(null)).toEqual({ BB_CLAUDE_CODE_EXECUTABLE: exe });
+  });
+
+  it("leaves host-level calls on the real CLI so bb can update it", async () => {
+    const { env } = await setup();
+    expect(await env(null)).toEqual({});
   });
 
   it("flags a human first message only while the toggle is on", async () => {

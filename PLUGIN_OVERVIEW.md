@@ -34,8 +34,9 @@ saving is smaller than the token saving.
 - Code Mode threads do not have Claude in Chrome, computer use or Remote
   Control.
 - The mode is fixed at the first launch.
-- While enabled, the plugin routes every Claude Code launch on the bb server's
-  machine through its wrapper script.
+- While enabled, the plugin routes every Claude Code thread launch on the bb
+  server's machine through its wrapper script; bb's host-level calls (update,
+  status, model list) use the real CLI.
 - A Code Mode thread resumes only while the plugin is active.
 - Other machines get no wrapper, so Code Mode is not applied there, although an
   opted-in thread can still show the badge.

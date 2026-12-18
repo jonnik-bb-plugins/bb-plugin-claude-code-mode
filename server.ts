@@ -119,6 +119,9 @@ export default async function plugin(bb: BbPluginApi) {
     async ({ threadId, hostId }) => {
       // The wrapper is a bash script that exists only on the server's machine.
       if (wrapperPath === null || process.platform === "win32") return [];
+      // Host-level calls (install status and updates, health, model catalog) get the real CLI,
+      // so bb can tell how Claude Code was installed and offer its update action.
+      if (threadId === null) return [];
       const localHostId = await readFile(
         join(bb.server.experimental_dataDir, "host-id"),
         "utf8",
@@ -130,7 +133,7 @@ export default async function plugin(bb: BbPluginApi) {
         bb.log.warn(`Code Mode wrapper is not executable: ${wrapperPath}`);
         return [];
       }
-      // Every command gets the wrapper so resumes of Code Mode threads work.
+      // Every thread launch gets the wrapper so resumes of Code Mode threads work.
       const env = [
         {
           name: "BB_CLAUDE_CODE_EXECUTABLE",
@@ -147,14 +150,12 @@ export default async function plugin(bb: BbPluginApi) {
           reason: "The Claude Code executable configured before this plugin",
         });
       }
-      if (threadId !== null) {
-        env.push({
-          name: "BB_CLAUDE_CODE_MODE_THREAD",
-          value: threadId,
-          reason: "Record whether this thread runs in Code Mode",
-        });
-      }
-      if (threadId !== null && (await isFlagged(threadId))) {
+      env.push({
+        name: "BB_CLAUDE_CODE_MODE_THREAD",
+        value: threadId,
+        reason: "Record whether this thread runs in Code Mode",
+      });
+      if (await isFlagged(threadId)) {
         env.push({
           name: "BB_CLAUDE_CODE_MODE",
           value: "1",

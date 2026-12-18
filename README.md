@@ -105,9 +105,10 @@ or `OFF` line.
 - The mode is fixed at the first launch. A resumed session keeps it; the wrapper
   detects it from the session transcript.
 - A Code Mode thread resumes only while the plugin is active.
-- While the plugin is enabled, every Claude Code launch on the bb server's
-  machine goes through its wrapper. Launches without the opt-in run without
-  Code Mode.
+- While the plugin is enabled, every Claude Code thread launch on the bb
+  server's machine goes through its wrapper. Launches without the opt-in run
+  without Code Mode. bb's own host-level calls (install status and updates,
+  health, model list) use the real CLI, so bb can still update Claude Code.
 - Other enrolled machines get no wrapper, so Code Mode is not applied there. A
   thread opted in for such a machine can still show the badge, because no
   launch is recorded for it.
